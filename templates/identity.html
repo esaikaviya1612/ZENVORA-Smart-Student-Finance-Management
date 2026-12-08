@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}My Money Identity{% endblock %}
+{% block page_title %}My Money Identity{% endblock %}
+
+{% block content %}
+
+<!-- Edit Identity toggle (CSS-only, no JS) -->
+<input type="checkbox" id="edit-identity-toggle" class="identity-edit-input">
+
+<!-- ═══════════════════════════════════════════════════════════
+     IDENTITY HEADER CARD
+═══════════════════════════════════════════════════════════ -->
+<div class="card identity-header-card">
+    <div class="identity-header">
+
+        <!-- Avatar -->
+        <div class="identity-avatar" style="background:{{ profile.avatar_color }};box-shadow:0 0 24px {{ profile.avatar_color }}55;">
+            {{ profile.display_name[0]|upper }}
+        </div>
+
+        <!-- Name + Personality -->
+        <div class="identity-meta">
+            <div class="identity-name">{{ profile.display_name }}</div>
+            <div class="identity-motto">"{{ profile.motto }}"</div>
+
+            <!-- Money Personality Badge -->
+            <div class="personality-badge personality-badge--{{ personality.key }}"
+                 style="border-color:{{ personality.color }}40;color:{{ personality.color }};">
+                <span>{{ personality.icon }}</span>
+                <span>{{ personality.label }}</span>
+            </div>
+            <div class="personality-desc">{{ personality.desc }}</div>
+
+            <!-- Edit toggle button -->
+            <label for="edit-identity-toggle" class="btn btn-secondary identity-edit-btn" style="cursor:pointer;margin-top:0.75rem;display:inline-flex;">
+                &#9998; Edit Identity
+            </label>
+        </div>
+
+        <!-- Health Score Ring -->
+        <div class="identity-score-wrap">
+            <div class="score-ring-container">
+                <svg viewBox="0 0 130 130" width="120" height="120">
+                    <circle cx="65" cy="65" r="54" fill="none" stroke="#2D2A47" stroke-width="11"/>
+                    <circle cx="65" cy="65" r="54" fill="none"
+                            stroke="{% if health_score < 40 %}#f87171{% elif health_score < 60 %}#fb923c{% else %}#8B78F6{% endif %}"
+                            stroke-width="11" stroke-linecap="round"
+                            stroke-dasharray="{{ circumference }}"
+                            stroke-dashoffset="{{ ring_offset }}"
+                            style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 0.6s ease;"/>
+                </svg>
+                <div class="score-center-text">
+                    <div class="score-number" style="font-size:1.6rem;">{{ health_score }}</div>
+                    <div class="score-grade">{{ grade }}</div>
+                </div>
+            </div>
+            <div style="text-align:center;font-size:0.72rem;color:var(--muted);margin-top:0.3rem;">Health Score</div>
+        </div>
+
+    </div><!-- /.identity-header -->
+
+    <!-- Edit Identity Form (CSS toggle) -->
+    <div class="identity-edit-panel">
+        <div style="border-top:1px solid var(--surface2);margin-top:1.25rem;padding-top:1.25rem;">
+            <div style="font-size:0.88rem;font-weight:700;color:var(--lavender);margin-bottom:0.9rem;">&#9998; Edit Your Identity</div>
+            <form method="POST" action="{{ url_for('identity_save') }}" novalidate>
+                <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));">
+                    <div class="form-group">
+                        <label for="i-name">Display Name <span style="color:var(--danger);">*</span></label>
+                        <input type="text" id="i-name" name="display_name"
+                               value="{{ profile.display_name }}"
+                               maxlength="40" placeholder="Your name" required>
+                        <span style="font-size:0.7rem;color:var(--muted);">Max 40 characters</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="i-motto">Personal Motto</label>
+                        <input type="text" id="i-motto" name="motto"
+                               value="{{ profile.motto }}"
+                               maxlength="80" placeholder="Your financial motto">
+                        <span style="font-size:0.7rem;color:var(--muted);">Max 80 characters</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="i-color">Avatar Colour</label>
+                        <div style="display:flex;gap:0.5rem;align-items:center;">
+                            <input type="color" id="i-color" name="avatar_color"
+                                   value="{{ profile.avatar_color }}"
+                                   style="width:48px;height:40px;border-radius:8px;border:1.5px solid var(--surface2);background:var(--navy);cursor:pointer;padding:2px;">
+                            <span style="font-size:0.8rem;color:var(--muted);">Pick your avatar colour</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top:1rem;display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-primary">Save Identity</button>
+                    <label for="edit-identity-toggle" class="btn btn-secondary" style="cursor:pointer;">Cancel</label>
+                </div>
+            </form>
+        </div>
+    </div><!-- /.identity-edit-panel -->
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     2-COLUMN GRID: Expense DNA + Savings Journey
+═══════════════════════════════════════════════════════════ -->
+<div class="identity-grid">
+
+    <!-- Expense DNA -->
+    <div class="card">
+        <div class="card-title">&#129516; Expense DNA</div>
+        {% if expense_dna %}
+        <div style="margin-bottom:0.5rem;font-size:0.8rem;color:var(--muted);">Your top spending categories</div>
+        {% for item in expense_dna %}
+        <div class="dna-bar-row">
+            <div class="dna-bar-label">
+                <span class="category-badge">{{ item.category }}</span>
+                <span style="color:var(--muted);font-size:0.8rem;">&#8377;{{ "%.2f"|format(item.total) }} &nbsp;·&nbsp; {{ item.pct }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width:{{ item.pct }}%;background:linear-gradient(90deg,{{ personality.color }},var(--purple));"></div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="empty-state">No expense data yet. Start logging to reveal your Expense DNA.</p>
+        {% endif %}
+    </div>
+
+    <!-- Savings Journey -->
+    <div class="card">
+        <div class="card-title">&#127919; Savings Journey</div>
+        <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:1rem;">
+            <!-- Savings arc ring (mini) -->
+            <div style="position:relative;flex-shrink:0;">
+                {% set sav_circum = 226 %}
+                {% set sav_offset = (sav_circum - (savings.overall_pct / 100 * sav_circum))|round|int %}
+                <svg viewBox="0 0 80 80" width="80" height="80">
+                    <circle cx="40" cy="40" r="34" fill="none" stroke="#2D2A47" stroke-width="8"/>
+                    <circle cx="40" cy="40" r="34" fill="none"
+                            stroke="#4ade80" stroke-width="8" stroke-linecap="round"
+                            stroke-dasharray="{{ sav_circum }}"
+                            stroke-dashoffset="{{ sav_offset }}"
+                            style="transform:rotate(-90deg);transform-origin:50% 50%;"/>
+                </svg>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+                    <div style="font-size:0.9rem;font-weight:900;color:var(--success);">{{ savings.overall_pct }}%</div>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:1.2rem;font-weight:800;color:var(--white);">
+                    &#8377;{{ "%.2f"|format(savings.total_saved) }}
+                    <span style="font-size:0.75rem;font-weight:400;color:var(--muted);">saved</span>
+                </div>
+                <div style="font-size:0.8rem;color:var(--muted);margin-top:0.2rem;">
+                    of &#8377;{{ "%.2f"|format(savings.total_target) }} total target
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <div style="background:var(--surface2);border-radius:9px;padding:0.6rem 1rem;text-align:center;flex:1;min-width:80px;">
+                <div style="font-size:1.1rem;font-weight:800;color:var(--purple);">{{ savings.active_goals }}</div>
+                <div style="font-size:0.72rem;color:var(--muted);">Active Goals</div>
+            </div>
+            <div style="background:var(--surface2);border-radius:9px;padding:0.6rem 1rem;text-align:center;flex:1;min-width:80px;">
+                <div style="font-size:1.1rem;font-weight:800;color:var(--success);">{{ savings.achieved_goals }}</div>
+                <div style="font-size:0.72rem;color:var(--muted);">Achieved</div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /.identity-grid -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     2-COLUMN GRID: Monthly Improvement + Earned Badges
+═══════════════════════════════════════════════════════════ -->
+<div class="identity-grid">
+
+    <!-- Monthly Improvement -->
+    <div class="card">
+        <div class="card-title">&#128257; Monthly Improvement</div>
+        <div style="display:flex;gap:0.75rem;margin-bottom:1rem;">
+            <div style="background:var(--surface2);border-radius:10px;padding:0.85rem;text-align:center;flex:1;">
+                <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">{{ monthly.current_month }}</div>
+                <div style="font-size:1.2rem;font-weight:800;color:var(--white);">&#8377;{{ "%.0f"|format(monthly.current_total) }}</div>
+            </div>
+            <div style="display:flex;align-items:center;color:var(--muted);font-size:1.2rem;">&#8594;</div>
+            <div style="background:var(--surface2);border-radius:10px;padding:0.85rem;text-align:center;flex:1;">
+                <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">{{ monthly.prev_month }}</div>
+                <div style="font-size:1.2rem;font-weight:800;color:var(--muted);">&#8377;{{ "%.0f"|format(monthly.prev_total) }}</div>
+            </div>
+        </div>
+        {% if monthly.change_pct is not none %}
+        <div class="monthly-delta {% if monthly.is_improving %}delta-good{% else %}delta-bad{% endif %}">
+            {% if monthly.is_improving %}
+            &#8595; {{ monthly.change_pct|abs }}% less than last month
+            {% else %}
+            &#8593; {{ monthly.change_pct }}% more than last month
+            {% endif %}
+        </div>
+        {% else %}
+        <div style="font-size:0.82rem;color:var(--muted);">No previous month data to compare.</div>
+        {% endif %}
+    </div>
+
+    <!-- Earned Badges -->
+    <div class="card">
+        <div class="card-title">&#127894; Earned Badges</div>
+        {% if earned_badges %}
+        <div class="identity-badge-row">
+            {% for b in earned_badges %}
+            <div class="identity-badge-chip" title="{{ b.title }} — Earned {{ b.earned_at }}">
+                <span style="font-size:1.3rem;">{{ b.icon }}</span>
+                <span style="font-size:0.72rem;color:var(--lavender);font-weight:600;">{{ b.title }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">No badges earned yet.<br>
+            <a href="{{ url_for('achievements') }}" style="color:var(--purple);">View Achievements &#8594;</a>
+        </p>
+        {% endif %}
+    </div>
+
+</div><!-- /.identity-grid -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     FINANCIAL JOURNEY TIMELINE (full width)
+═══════════════════════════════════════════════════════════ -->
+<div class="card">
+    <div class="card-title">&#128336; Financial Journey Timeline</div>
+    {% if timeline %}
+    <div class="timeline">
+        {% for item in timeline %}
+        <div class="timeline-item">
+            <div class="timeline-left">
+                <div class="timeline-dot"></div>
+                {% if not loop.last %}<div class="timeline-line"></div>{% endif %}
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-event-icon">{{ item.icon }}</div>
+                <div>
+                    <div class="timeline-label">{{ item.label }}</div>
+                    <div class="timeline-date">{{ item.date }}</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">Your timeline will grow as you use ZENVORA. Start by logging an expense!</p>
+    {% endif %}
+</div>
+
+{% endblock %}

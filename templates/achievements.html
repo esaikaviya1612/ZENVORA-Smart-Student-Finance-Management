@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Achievements{% endblock %}
+{% block page_title %}Money Achievements{% endblock %}
+
+{% block content %}
+
+<!-- Streak Banner -->
+{% if streak_days > 0 %}
+<div class="streak-banner">
+    <div class="streak-flame">&#128293;</div>
+    <div class="streak-info">
+        <div class="streak-days">{{ streak_days }}-Day Streak!</div>
+        <div class="streak-label">Keep logging daily to maintain your streak</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Progress summary -->
+<div class="card">
+    <div class="card-title">&#127894; Badge Collection</div>
+    <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+        <div>
+            <span style="font-size:1.6rem;font-weight:900;color:var(--purple);">{{ earned_count }}</span>
+            <span style="font-size:0.85rem;color:var(--muted);"> / {{ badges|length }} earned</span>
+        </div>
+        <div class="progress-bar" style="flex:1;min-width:200px;">
+            <div class="progress-fill success"
+                 style="width:{{ (earned_count / badges|length * 100)|round|int if badges|length > 0 else 0 }}%"></div>
+        </div>
+    </div>
+
+    <!-- Badge Grid -->
+    <div class="badge-grid">
+        {% for b in badges %}
+        <div class="badge-card {% if b.is_earned %}earned{% else %}locked{% endif %}">
+            <div class="badge-icon">{{ b.icon }}</div>
+            <div class="badge-title">{{ b.title }}</div>
+            <div class="badge-desc">{{ b.description }}</div>
+            {% if b.is_earned %}
+                <div class="badge-earned-date">&#10003; Earned {{ b.earned_at }}</div>
+            {% else %}
+                <div class="badge-locked-label">&#128274; {{ b.criteria }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if earned_count == 0 %}
+<div class="card">
+    <p class="empty-state">
+        No badges earned yet — start adding expenses, setting budgets, and saving towards goals!
+    </p>
+</div>
+{% endif %}
+
+{% endblock %}

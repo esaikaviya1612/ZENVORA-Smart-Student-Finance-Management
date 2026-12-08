@@ -1,0 +1,1529 @@
+/* ============================================================
+   ZENVORA — Smart Student Finance Management
+   Design system: Midnight Navy / Electric Purple / Soft Lavender / White
+   ============================================================ */
+
+/* --- CSS Custom Properties --- */
+:root {
+    --navy:      #17152B;
+    --navy-dark: #100E20;
+    --surface:   #211E3A;
+    --surface2:  #2D2A47;
+    --purple:    #8B78F6;
+    --purple-dk: #6B56E0;
+    --lavender:  #EAE6FF;
+    --white:     #FFFFFF;
+    --muted:     #9490B5;
+    --success:   #4ade80;
+    --warning:   #fb923c;
+    --danger:    #f87171;
+    --info:      #60a5fa;
+    --sidebar-w: 240px;
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+}
+
+a { color: var(--purple); text-decoration: none; }
+a:hover { opacity: 0.85; }
+
+/* ============================================================
+   SIDEBAR TOGGLE (CSS-only, no JS)
+   ============================================================ */
+.sidebar-toggle-input {
+    display: none;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--navy-dark);
+    border-right: 1px solid var(--surface2);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 200;
+    transition: transform 0.25s ease;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.4rem 1.25rem 1.1rem;
+    border-bottom: 1px solid var(--surface2);
+}
+
+.sidebar-logo {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--purple), var(--purple-dk));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.sidebar-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: 0.08em;
+}
+
+.sidebar-tagline {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: -0.1rem;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 0.9rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    overflow-y: auto;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+}
+
+.sidebar-link:hover {
+    background: var(--surface);
+    color: var(--white);
+}
+
+.sidebar-link.active {
+    background: linear-gradient(135deg, rgba(139,120,246,0.25), rgba(107,86,224,0.15));
+    color: var(--purple);
+    font-weight: 700;
+    border-left: 3px solid var(--purple);
+    padding-left: calc(0.85rem - 3px);
+}
+
+.sidebar-icon {
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.sidebar-footer {
+    padding: 1rem 1.25rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-top: 1px solid var(--surface2);
+    text-align: center;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.main-content {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--navy);
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 1.5rem;
+    height: 60px;
+    background: var(--navy-dark);
+    border-bottom: 1px solid var(--surface2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.hamburger {
+    display: none;
+    font-size: 1.3rem;
+    cursor: pointer;
+    color: var(--muted);
+    padding: 0.3rem;
+    border-radius: 6px;
+    transition: color 0.15s;
+}
+
+.hamburger:hover { color: var(--white); }
+
+.topbar-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+    flex: 1;
+}
+
+.topbar-date {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+/* ============================================================
+   PAGE CONTENT AREA
+   ============================================================ */
+.page-content {
+    padding: 1.75rem 1.75rem 3rem;
+    max-width: 1100px;
+    width: 100%;
+}
+
+/* ============================================================
+   FLASH MESSAGES
+   ============================================================ */
+.flash-list {
+    list-style: none;
+    padding: 0 1.75rem;
+    margin-bottom: 0;
+}
+
+.flash-list li {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-bottom: 0.5rem;
+    margin-top: 1rem;
+}
+
+.flash-success {
+    background: rgba(74, 222, 128, 0.12);
+    color: var(--success);
+    border: 1px solid rgba(74,222,128,0.3);
+}
+
+.flash-error {
+    background: rgba(248, 113, 113, 0.12);
+    color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.3);
+}
+
+.flash-info {
+    background: rgba(96, 165, 250, 0.12);
+    color: var(--info);
+    border: 1px solid rgba(96,165,250,0.3);
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--surface2);
+}
+
+.card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--lavender);
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--surface2);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* ============================================================
+   QUICK STAT CARDS (overview row)
+   ============================================================ */
+.stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--surface2);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-icon {
+    font-size: 1.6rem;
+    width: 48px;
+    height: 48px;
+    background: rgba(139,120,246,0.15);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-info .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.stat-info .stat-value {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.2;
+}
+
+/* ============================================================
+   TOTAL BANNER (gradient)
+   ============================================================ */
+.total-banner {
+    background: linear-gradient(135deg, var(--purple-dk) 0%, #3730a3 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid rgba(139,120,246,0.3);
+}
+
+.total-banner .label {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    font-weight: 500;
+}
+
+.total-banner .amount {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.total-banner .filter-note {
+    font-size: 0.78rem;
+    opacity: 0.7;
+    margin-top: 0.1rem;
+}
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.85rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.form-group label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.form-group input,
+.form-group select {
+    padding: 0.6rem 0.85rem;
+    border: 1.5px solid var(--surface2);
+    border-radius: 8px;
+    font-size: 0.93rem;
+    color: var(--white);
+    background: var(--navy);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+}
+
+.form-group input::placeholder { color: var(--muted); }
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(139,120,246,0.2);
+}
+
+.form-group select option {
+    background: var(--navy-dark);
+    color: var(--white);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s, transform 0.1s;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--purple), var(--purple-dk));
+    color: #fff;
+}
+
+.btn-primary:hover { opacity: 0.9; }
+
+.btn-secondary {
+    background: var(--surface2);
+    color: var(--lavender);
+    border: 1.5px solid var(--surface2);
+}
+
+.btn-secondary:hover { background: var(--surface); }
+
+.btn-danger {
+    background: rgba(248,113,113,0.12);
+    color: var(--danger);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    border: 1px solid rgba(248,113,113,0.3);
+}
+
+.btn-danger:hover { background: rgba(248,113,113,0.2); }
+
+.btn-success {
+    background: rgba(74,222,128,0.12);
+    color: var(--success);
+    border: 1px solid rgba(74,222,128,0.3);
+}
+
+.btn-success:hover { background: rgba(74,222,128,0.2); }
+
+.btn-sm {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+}
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+.filter-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.filter-bar .form-group {
+    flex: 1;
+    min-width: 150px;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+thead th {
+    background: var(--surface2);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+thead th:last-child { text-align: center; }
+
+tbody tr {
+    border-bottom: 1px solid var(--surface2);
+    transition: background 0.1s;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(139,120,246,0.06); }
+
+tbody td {
+    padding: 0.75rem 1rem;
+    color: var(--white);
+    vertical-align: middle;
+}
+
+tbody td:last-child { text-align: center; }
+
+.amount-cell {
+    font-weight: 700;
+    color: var(--purple);
+}
+
+.note-cell {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.category-badge {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(139,120,246,0.18);
+    color: var(--lavender);
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 2.5rem 1rem;
+    font-size: 0.95rem;
+}
+
+/* Summary table specifics */
+.summary-table th { background: var(--surface2); }
+
+.grand-total-row td {
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--purple);
+    background: rgba(139,120,246,0.08);
+    border-top: 2px solid var(--surface2);
+}
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--surface2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.5rem 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--purple-dk));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+    min-width: 2px;
+}
+
+.progress-fill.danger {
+    background: linear-gradient(90deg, var(--danger), #dc2626);
+}
+
+.progress-fill.warning {
+    background: linear-gradient(90deg, var(--warning), #ea580c);
+}
+
+.progress-fill.success {
+    background: linear-gradient(90deg, var(--success), #16a34a);
+}
+
+/* ============================================================
+   WARNING / OVER-BUDGET BANNER
+   ============================================================ */
+.warning-banner {
+    background: rgba(248,113,113,0.1);
+    color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.35);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ============================================================
+   ACHIEVED BADGE
+   ============================================================ */
+.achieved-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: rgba(74,222,128,0.12);
+    color: var(--success);
+    border: 1px solid rgba(74,222,128,0.3);
+    border-radius: 20px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+/* ============================================================
+   GOAL CARDS GRID
+   ============================================================ */
+.goal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.1rem;
+}
+
+.goal-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 1.25rem;
+    border: 1px solid var(--surface2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.goal-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.goal-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.goal-amounts {
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.goal-amounts strong { color: var(--white); }
+
+.goal-save-form {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.goal-save-form input {
+    flex: 1;
+    padding: 0.4rem 0.65rem;
+    border: 1.5px solid var(--surface2);
+    border-radius: 7px;
+    font-size: 0.85rem;
+    color: var(--white);
+    background: var(--navy);
+    outline: none;
+}
+
+.goal-save-form input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 2px rgba(139,120,246,0.2);
+}
+
+/* ============================================================
+   CHALLENGE CARDS
+   ============================================================ */
+.challenge-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 1.25rem;
+    border: 1px solid var(--surface2);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.challenge-card-body { flex: 1; }
+
+.challenge-title {
+    font-weight: 700;
+    color: var(--white);
+    font-size: 0.95rem;
+}
+
+.challenge-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+}
+
+/* Status pills */
+.status-pill {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pill--on_track {
+    background: rgba(74,222,128,0.12);
+    color: var(--success);
+    border: 1px solid rgba(74,222,128,0.3);
+}
+
+.status-pill--at_risk {
+    background: rgba(251,146,60,0.12);
+    color: var(--warning);
+    border: 1px solid rgba(251,146,60,0.3);
+}
+
+.status-pill--failed {
+    background: rgba(248,113,113,0.12);
+    color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.3);
+}
+
+.status-pill--completed {
+    background: rgba(139,120,246,0.12);
+    color: var(--purple);
+    border: 1px solid rgba(139,120,246,0.3);
+}
+
+/* ============================================================
+   SVG CHART
+   ============================================================ */
+.svg-chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    padding: 0.5rem 0;
+}
+
+.svg-chart-wrap svg {
+    display: block;
+    min-width: 420px;
+}
+
+/* Horizontal category bars */
+.cat-bar-row {
+    margin-bottom: 0.85rem;
+}
+
+.cat-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-bottom: 0.3rem;
+    color: var(--white);
+}
+
+.cat-bar-label span { color: var(--muted); }
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+.section-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--lavender);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ============================================================
+   NAVBAR (legacy alias — keeps existing template references working)
+   ============================================================ */
+.navbar { display: none; }
+
+/* ============================================================
+   SIDEBAR OVERLAY (mobile close tap area)
+   ============================================================ */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 199;
+}
+
+/* ============================================================
+   RESPONSIVE — Mobile (≤ 768px)
+   ============================================================ */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    /* Show sidebar when checkbox is checked */
+    .sidebar-toggle-input:checked ~ .layout .sidebar {
+        transform: translateX(0);
+    }
+
+    /* Show overlay when sidebar is open */
+    .sidebar-toggle-input:checked ~ .sidebar-overlay {
+        display: block;
+    }
+
+    .hamburger {
+        display: flex;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .page-content {
+        padding: 1.25rem 1rem 2.5rem;
+    }
+
+    .stat-row {
+        grid-template-columns: 1fr;
+    }
+
+    .goal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .total-banner .amount {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .challenge-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* ============================================================
+   PHASE 2 — NEW CSS COMPONENTS
+   ============================================================ */
+
+/* Sidebar divider */
+.sidebar-divider {
+    height: 1px;
+    background: var(--surface2);
+    margin: 0.25rem 0.6rem;
+}
+
+/* ============================================================
+   FINANCIAL HEALTH SCORE
+   ============================================================ */
+.health-layout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.score-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.score-ring-wrap svg {
+    transform: rotate(-90deg);
+}
+
+.score-center-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(90deg);
+    text-align: center;
+    pointer-events: none;
+}
+
+.score-ring-container {
+    position: relative;
+    width: 130px;
+    height: 130px;
+}
+
+.score-number {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1;
+}
+
+.score-grade {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+}
+
+.pillar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pillar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.pillar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--white);
+}
+
+.pillar-label span { color: var(--muted); }
+
+.advice-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.advice-list li {
+    background: rgba(139,120,246,0.08);
+    border: 1px solid rgba(139,120,246,0.2);
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.88rem;
+    color: var(--lavender);
+    padding-left: 2rem;
+    position: relative;
+}
+
+.advice-list li::before {
+    content: "\2022";
+    color: var(--purple);
+    position: absolute;
+    left: 0.75rem;
+}
+
+/* ============================================================
+   STUDENT SURVIVAL MODE
+   ============================================================ */
+.survival-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.survival-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 1.4rem;
+    border: 1px solid var(--surface2);
+    text-align: center;
+}
+
+.survival-card.full-width {
+    grid-column: 1 / -1;
+}
+
+.runway-number {
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1;
+    margin: 0.5rem 0 0.25rem;
+}
+
+.survival-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.survival-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--white);
+    margin-top: 0.3rem;
+}
+
+.status-safe    { color: var(--success); }
+.status-caution { color: var(--warning); }
+.status-danger  { color: var(--danger); }
+
+.survival-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-top: 0.5rem;
+}
+
+.survival-status-badge.safe    { background: rgba(74,222,128,0.12); color: var(--success); border: 1px solid rgba(74,222,128,0.3); }
+.survival-status-badge.caution { background: rgba(251,146,60,0.12); color: var(--warning); border: 1px solid rgba(251,146,60,0.3); }
+.survival-status-badge.danger  { background: rgba(248,113,113,0.12); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
+
+/* ============================================================
+   SMART SPENDING ALERTS
+   ============================================================ */
+.alert-card {
+    background: var(--surface);
+    border: 1px solid var(--surface2);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.85rem;
+}
+
+.alert-card.alert-triggered {
+    border-color: rgba(248,113,113,0.4);
+    background: rgba(248,113,113,0.06);
+}
+
+.alert-card.alert-exceeded {
+    border-color: rgba(248,113,113,0.6);
+    background: rgba(248,113,113,0.1);
+}
+
+.alert-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+}
+
+.alert-category {
+    font-weight: 700;
+    color: var(--white);
+    font-size: 0.95rem;
+}
+
+.alert-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+}
+
+/* Overview triggered alerts banner */
+.triggered-alerts-banner {
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.triggered-alerts-banner .banner-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--danger);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.triggered-alerts-banner ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.triggered-alerts-banner li {
+    font-size: 0.84rem;
+    color: var(--white);
+    padding-left: 1rem;
+    position: relative;
+}
+
+.triggered-alerts-banner li::before {
+    content: "\2192";
+    color: var(--danger);
+    position: absolute;
+    left: 0;
+}
+
+/* ============================================================
+   ACHIEVEMENTS & BADGES
+   ============================================================ */
+.streak-banner {
+    background: linear-gradient(135deg, rgba(251,146,60,0.15), rgba(248,113,113,0.1));
+    border: 1px solid rgba(251,146,60,0.3);
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.streak-flame {
+    font-size: 2rem;
+}
+
+.streak-info .streak-days {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--warning);
+}
+
+.streak-info .streak-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.badge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.badge-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 1.25rem 1rem;
+    border: 1px solid var(--surface2);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.15s;
+}
+
+.badge-card:hover { transform: translateY(-2px); }
+
+.badge-card.earned {
+    border-color: rgba(139,120,246,0.4);
+    background: rgba(139,120,246,0.08);
+}
+
+.badge-card.locked {
+    opacity: 0.45;
+}
+
+.badge-icon {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.badge-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.badge-desc {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.badge-earned-date {
+    font-size: 0.7rem;
+    color: var(--success);
+    margin-top: 0.2rem;
+}
+
+.badge-locked-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+}
+
+/* ============================================================
+   SPENDING CALENDAR HEATMAP
+   ============================================================ */
+.heatmap-wrap {
+    overflow-x: auto;
+    padding: 0.5rem 0 1rem;
+}
+
+.heatmap-wrap svg {
+    display: block;
+}
+
+/* ============================================================
+   RESPONSIVE ADDITIONS (Phase 2)
+   ============================================================ */
+@media (max-width: 768px) {
+    .health-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .score-ring-wrap {
+        align-items: center;
+        margin: 0 auto;
+    }
+
+    .survival-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .badge-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .badge-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ============================================================
+   MY MONEY IDENTITY
+   ============================================================ */
+
+/* Edit toggle — CSS-only show/hide */
+.identity-edit-input {
+    display: none;
+}
+
+.identity-edit-panel {
+    display: none;
+}
+
+.identity-edit-input:checked ~ .identity-header-card .identity-edit-panel {
+    display: block;
+}
+
+/* Identity Header Card */
+.identity-header-card {
+    position: relative;
+}
+
+.identity-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+/* Large initial-letter avatar */
+.identity-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #fff;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+    transition: box-shadow 0.3s;
+}
+
+.identity-meta {
+    flex: 1;
+    min-width: 200px;
+}
+
+.identity-name {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.2;
+}
+
+.identity-motto {
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0.2rem;
+    margin-bottom: 0.6rem;
+}
+
+/* Money Personality Badge */
+.personality-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 1.5px solid;
+    background: rgba(0, 0, 0, 0.15);
+    margin-bottom: 0.4rem;
+}
+
+.personality-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    max-width: 340px;
+    line-height: 1.5;
+}
+
+/* Health Score on identity page */
+.identity-score-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+/* Identity 2-column grid */
+.identity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Expense DNA bars */
+.dna-bar-row {
+    margin-bottom: 0.85rem;
+}
+
+.dna-bar-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.3rem;
+}
+
+/* Monthly delta indicator */
+.monthly-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.delta-good {
+    background: rgba(74, 222, 128, 0.12);
+    color: var(--success);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.delta-bad {
+    background: rgba(248, 113, 113, 0.1);
+    color: var(--danger);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+/* Earned badges row on identity page */
+.identity-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.identity-badge-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 0.5rem 0.65rem;
+    min-width: 60px;
+    text-align: center;
+    border: 1px solid rgba(139, 120, 246, 0.2);
+    transition: transform 0.15s;
+}
+
+.identity-badge-chip:hover {
+    transform: translateY(-2px);
+}
+
+/* Financial Journey Timeline */
+.timeline {
+    display: flex;
+    flex-direction: column;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 0;
+    min-height: 52px;
+}
+
+.timeline-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 28px;
+    flex-shrink: 0;
+}
+
+.timeline-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--purple);
+    border: 2px solid var(--navy-dark);
+    box-shadow: 0 0 6px rgba(139, 120, 246, 0.5);
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.timeline-line {
+    width: 2px;
+    flex: 1;
+    background: var(--surface2);
+    margin-top: 2px;
+    min-height: 24px;
+}
+
+.timeline-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0 0 1rem 0.5rem;
+    flex: 1;
+}
+
+.timeline-event-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.timeline-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.4;
+}
+
+.timeline-date {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+}
+
+/* Identity edit button */
+.identity-edit-btn {
+    font-size: 0.82rem;
+}
+
+/* ============================================================
+   IDENTITY RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+    .identity-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .identity-score-wrap {
+        margin-left: 0;
+    }
+
+    .identity-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .personality-desc {
+        text-align: center;
+    }
+
+    .identity-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dna-bar-label {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+    }
+}

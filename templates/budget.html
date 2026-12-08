@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Budget Planner{% endblock %}
+{% block page_title %}Budget Planner{% endblock %}
+
+{% block content %}
+
+<!-- Set Budget Form -->
+<div class="card">
+    <div class="card-title">&#128197; Set Monthly Budget</div>
+    <form method="POST" action="{{ url_for('budget_set') }}" novalidate>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="b-month">Month</label>
+                <input type="month" id="b-month" name="month"
+                       value="{{ sel_month }}" required>
+            </div>
+            <div class="form-group">
+                <label for="b-amount">Budget Amount (&#8377;)</label>
+                <input type="number" id="b-amount" name="amount"
+                       step="0.01" min="0.01" placeholder="e.g. 5000.00" required>
+            </div>
+        </div>
+        <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">Save Budget</button>
+        </div>
+    </form>
+</div>
+
+<!-- Current Month Status -->
+<div class="card">
+    <div class="card-title">&#128200; Budget Status — {{ sel_month }}</div>
+
+    {% if over_budget %}
+    <div class="warning-banner">
+        &#9888; Over Budget! You have exceeded your budget for {{ sel_month }} by
+        &#8377;{{ "%.2f"|format(spent - b_amount) }}.
+    </div>
+    {% endif %}
+
+    {% if b_amount %}
+    <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;">
+        <span style="color:var(--muted);font-size:0.85rem;">
+            Spent: <strong style="color:var(--white);">&#8377;{{ "%.2f"|format(spent) }}</strong>
+        </span>
+        <span style="color:var(--muted);font-size:0.85rem;">
+            Budget: <strong style="color:var(--white);">&#8377;{{ "%.2f"|format(b_amount) }}</strong>
+        </span>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill {% if over_budget %}danger{% elif usage_pct >= 80 %}warning{% endif %}"
+             style="width:{{ usage_pct }}%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-top:0.4rem;">
+        <span style="color:var(--muted);">{{ actual_pct }}% used</span>
+        <span style="color:{% if remaining < 0 %}var(--danger){% else %}var(--success){% endif %};">
+            {% if remaining >= 0 %}&#8377;{{ "%.2f"|format(remaining) }} remaining
+            {% else %}&#8377;{{ "%.2f"|format(remaining|abs) }} over{% endif %}
+        </span>
+    </div>
+    {% else %}
+    <p class="empty-state">No budget set for {{ sel_month }}. Use the form above to set one.</p>
+    {% endif %}
+</div>
+
+<!-- All Budgets Table -->
+{% if all_budgets %}
+<div class="card">
+    <div class="card-title">&#128203; All Budgets</div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Budget</th>
+                    <th>Spent</th>
+                    <th>Remaining</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in all_budgets %}
+                <tr>
+                    <td>{{ b.month }}</td>
+                    <td class="amount-cell">&#8377;{{ "%.2f"|format(b.amount) }}</td>
+                    <td>&#8377;{{ "%.2f"|format(b.spent) }}</td>
+                    <td style="color:{% if b.remaining < 0 %}var(--danger){% else %}var(--success){% endif %};">
+                        {% if b.remaining >= 0 %}&#8377;{{ "%.2f"|format(b.remaining) }}
+                        {% else %}-&#8377;{{ "%.2f"|format(b.remaining|abs) }}{% endif %}
+                    </td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('budget_delete', month=b.month) }}"
+                              onsubmit="return confirm('Remove budget for {{ b.month }}?');">
+                            <button type="submit" class="btn btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

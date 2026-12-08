@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Survival Mode{% endblock %}
+{% block page_title %}Student Survival Mode{% endblock %}
+
+{% block content %}
+
+<!-- Set Allowance Form -->
+<div class="card">
+    <div class="card-title">&#128180; Set Monthly Allowance — {{ this_month }}</div>
+    <form method="POST" action="{{ url_for('survival_set') }}" novalidate>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="s-amount">Monthly Allowance (&#8377;)</label>
+                <input type="number" id="s-amount" name="amount"
+                       step="0.01" min="0.01"
+                       value="{{ allowance if allowance > 0 else '' }}"
+                       placeholder="e.g. 5000.00" required>
+            </div>
+        </div>
+        <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">
+                {% if allowance > 0 %}Update Allowance{% else %}Set Allowance{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if not can_calculate %}
+<!-- No allowance set yet -->
+<div class="card">
+    <p class="empty-state">
+        &#128680; No allowance set for {{ this_month }}.<br>
+        Set your monthly allowance above to activate Survival Mode.
+    </p>
+</div>
+
+{% else %}
+
+<!-- Status badge -->
+<div style="margin-bottom:1.25rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+    <span style="font-size:0.9rem;color:var(--muted);">Survival Status:</span>
+    <span class="survival-status-badge {{ status }}">
+        {% if status == 'safe' %}&#128994; You're on track
+        {% elif status == 'caution' %}&#128993; Spending a bit fast
+        {% else %}&#128308; Danger zone!{% endif %}
+    </span>
+</div>
+
+<!-- Runway card (full width) -->
+<div class="survival-grid">
+    <div class="survival-card full-width">
+        <div class="survival-label">Estimated Money Runway</div>
+        {% if daily_actual > 0 %}
+        <div class="runway-number status-{{ status }}">{{ runway_days }}</div>
+        <div style="font-size:0.9rem;color:var(--muted);">
+            day{% if runway_days != 1 %}s{% endif %} remaining at current spend rate
+        </div>
+        {% else %}
+        <div class="runway-number status-safe">{{ days_left }}</div>
+        <div style="font-size:0.9rem;color:var(--muted);">days left — no spending recorded yet this month</div>
+        {% endif %}
+    </div>
+
+    <div class="survival-card">
+        <div class="survival-label">Allowance</div>
+        <div class="survival-value">&#8377;{{ "%.2f"|format(allowance) }}</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">this month</div>
+    </div>
+    <div class="survival-card">
+        <div class="survival-label">Spent This Month</div>
+        <div class="survival-value">&#8377;{{ "%.2f"|format(spent_this_month) }}</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">{{ days_elapsed }} day{% if days_elapsed != 1 %}s{% endif %} elapsed</div>
+    </div>
+    <div class="survival-card">
+        <div class="survival-label">Remaining Balance</div>
+        <div class="survival-value status-{% if remaining >= 0 %}safe{% else %}danger{% endif %}">
+            {% if remaining >= 0 %}&#8377;{{ "%.2f"|format(remaining) }}
+            {% else %}-&#8377;{{ "%.2f"|format(remaining|abs) }}{% endif %}
+        </div>
+    </div>
+    <div class="survival-card">
+        <div class="survival-label">Days Left</div>
+        <div class="survival-value">{{ days_left }}</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">of {{ total_days }} days</div>
+    </div>
+</div>
+
+<!-- Daily breakdown card -->
+<div class="card">
+    <div class="card-title">&#128200; Daily Spending Breakdown</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;text-align:center;">
+            <div class="survival-label">Ideal Daily Limit</div>
+            <div class="survival-value">&#8377;{{ "%.2f"|format(daily_limit) }}</div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:0.2rem;">allowance ÷ {{ total_days }} days</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;text-align:center;">
+            <div class="survival-label">Actual Daily Average</div>
+            {% if daily_actual > 0 %}
+            <div class="survival-value status-{% if daily_actual > daily_limit %}danger{% else %}safe{% endif %}">
+                &#8377;{{ "%.2f"|format(daily_actual) }}
+            </div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:0.2rem;">
+                {% if daily_actual > daily_limit %}
+                &#8593; &#8377;{{ "%.2f"|format(daily_actual - daily_limit) }} over daily limit
+                {% else %}
+                &#8595; &#8377;{{ "%.2f"|format(daily_limit - daily_actual) }} under daily limit
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="survival-value" style="color:var(--muted);">—</div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:0.2rem;">no expenses yet</div>
+            {% endif %}
+        </div>
+    </div>
+    <!-- Progress bar -->
+    <div style="margin-top:1rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:0.3rem;">
+            <span>Budget used: {{ "%.1f"|format((spent_this_month / allowance * 100) if allowance > 0 else 0) }}%</span>
+            <span>{{ days_elapsed }}/{{ total_days }} days elapsed</span>
+        </div>
+        <div class="progress-bar">
+            {% set pct_used = (spent_this_month / allowance * 100)|round|int if allowance > 0 else 0 %}
+            <div class="progress-fill {% if pct_used > 100 %}danger{% elif pct_used > 80 %}warning{% endif %}"
+                 style="width:{{ [pct_used, 100]|min }}%"></div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ZENVORA{% endblock %} — Smart Student Finance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- Mobile sidebar toggle (CSS-only, no JS) -->
+<input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input">
+
+<div class="layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">Z</div>
+            <div>
+                <div class="sidebar-name">ZENVORA</div>
+                <div class="sidebar-tagline">Own Your Money.</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('index') }}"
+               class="sidebar-link {% if active_page == 'overview' %}active{% endif %}">
+                <span class="sidebar-icon">&#127968;</span>
+                <span>Overview</span>
+            </a>
+            <a href="{{ url_for('index') }}#expenses"
+               class="sidebar-link {% if active_page == 'transactions' %}active{% endif %}">
+                <span class="sidebar-icon">&#128179;</span>
+                <span>Transactions</span>
+            </a>
+            <a href="{{ url_for('analytics') }}"
+               class="sidebar-link {% if active_page == 'analytics' %}active{% endif %}">
+                <span class="sidebar-icon">&#128202;</span>
+                <span>Analytics</span>
+            </a>
+            <a href="{{ url_for('budget') }}"
+               class="sidebar-link {% if active_page == 'budget' %}active{% endif %}">
+                <span class="sidebar-icon">&#128197;</span>
+                <span>Budget Planner</span>
+            </a>
+            <a href="{{ url_for('goals') }}"
+               class="sidebar-link {% if active_page == 'goals' %}active{% endif %}">
+                <span class="sidebar-icon">&#127919;</span>
+                <span>Savings Goals</span>
+            </a>
+            <a href="{{ url_for('challenges') }}"
+               class="sidebar-link {% if active_page == 'challenges' %}active{% endif %}">
+                <span class="sidebar-icon">&#127942;</span>
+                <span>Challenges</span>
+            </a>
+            <a href="{{ url_for('summary') }}"
+               class="sidebar-link {% if active_page == 'summary' %}active{% endif %}">
+                <span class="sidebar-icon">&#128203;</span>
+                <span>Summary</span>
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="{{ url_for('identity') }}"
+               class="sidebar-link {% if active_page == 'identity' %}active{% endif %}">
+                <span class="sidebar-icon">&#129499;</span>
+                <span>My Identity</span>
+            </a>
+            <a href="{{ url_for('health') }}"
+               class="sidebar-link {% if active_page == 'health' %}active{% endif %}">
+                <span class="sidebar-icon">&#128154;</span>
+                <span>Health Score</span>
+            </a>
+            <a href="{{ url_for('survival') }}"
+               class="sidebar-link {% if active_page == 'survival' %}active{% endif %}">
+                <span class="sidebar-icon">&#128680;</span>
+                <span>Survival Mode</span>
+            </a>
+            <a href="{{ url_for('alerts_page') }}"
+               class="sidebar-link {% if active_page == 'alerts' %}active{% endif %}">
+                <span class="sidebar-icon">&#128276;</span>
+                <span>Alerts</span>
+            </a>
+            <a href="{{ url_for('achievements') }}"
+               class="sidebar-link {% if active_page == 'achievements' %}active{% endif %}">
+                <span class="sidebar-icon">&#127894;</span>
+                <span>Achievements</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">Smart Student Finance</div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-content">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <label for="sidebar-toggle" class="hamburger" title="Toggle menu">&#9776;</label>
+            <div class="topbar-title">{% block page_title %}ZENVORA{% endblock %}</div>
+            <div class="topbar-date" id="topbar-date"></div>
+        </header>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-list">
+                    {% for category, message in messages %}
+                        <li class="flash-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Page content -->
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+
+    </div><!-- /.main-content -->
+
+</div><!-- /.layout -->
+
+<!-- Sidebar overlay for mobile close -->
+<label for="sidebar-toggle" class="sidebar-overlay"></label>
+
+<script>
+    // Show current date in topbar
+    var d = new Date();
+    var opts = { weekday:'short', year:'numeric', month:'short', day:'numeric' };
+    document.getElementById('topbar-date').textContent = d.toLocaleDateString('en-IN', opts);
+
+    // Fix Transactions active state: it shares the same Flask route as Overview (GET /)
+    // but uses a hash anchor (#expenses). Since active_page is set server-side per route,
+    // we detect the hash client-side and swap the active class between the two links.
+    (function () {
+        if (window.location.hash === '#expenses') {
+            var links = document.querySelectorAll('.sidebar-link');
+            links.forEach(function (el) {
+                // Remove active from Overview (or any other currently-active link)
+                el.classList.remove('active');
+            });
+            // Apply active to the Transactions link (the one whose href ends with #expenses)
+            var txLink = document.querySelector('.sidebar-link[href$="#expenses"]');
+            if (txLink) { txLink.classList.add('active'); }
+        }
+    })();
+</script>
+
+</body>
+</html>

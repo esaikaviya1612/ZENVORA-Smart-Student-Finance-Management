@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Spending Alerts{% endblock %}
+{% block page_title %}Smart Spending Alerts{% endblock %}
+
+{% block content %}
+
+<!-- Set Alert Rule Form -->
+<div class="card">
+    <div class="card-title">&#128276; Set a Spending Alert</div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">
+        You'll see a warning on the Overview page when spending in a category reaches 80% of your threshold.
+    </p>
+    <form method="POST" action="{{ url_for('alerts_set') }}" novalidate>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="a-category">Category</label>
+                <input type="text" id="a-category" name="category"
+                       placeholder="e.g. Food, Coffee" required>
+            </div>
+            <div class="form-group">
+                <label for="a-threshold">Monthly Threshold (&#8377;)</label>
+                <input type="number" id="a-threshold" name="threshold"
+                       step="0.01" min="0.01" placeholder="e.g. 1000.00" required>
+            </div>
+        </div>
+        <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">Save Alert</button>
+        </div>
+    </form>
+</div>
+
+<!-- Triggered Alerts -->
+{% if triggered %}
+<div class="section-heading" style="color:var(--danger);">&#9888; Triggered Alerts This Month</div>
+{% for a in triggered %}
+<div class="alert-card {% if a.is_exceeded %}alert-exceeded{% else %}alert-triggered{% endif %}">
+    <div class="alert-card-header">
+        <div>
+            <div class="alert-category">
+                {% if a.is_exceeded %}&#128308;{% else %}&#128993;{% endif %}
+                {{ a.category }}
+                {% if a.is_exceeded %}
+                <span class="status-pill status-pill--failed" style="margin-left:0.5rem;">Over Limit</span>
+                {% else %}
+                <span class="status-pill status-pill--at_risk" style="margin-left:0.5rem;">Warning</span>
+                {% endif %}
+            </div>
+            <div class="alert-meta">
+                Spent &#8377;{{ "%.2f"|format(a.spent) }} of &#8377;{{ "%.2f"|format(a.threshold) }} threshold
+                ({{ a.pct }}%)
+            </div>
+        </div>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill {% if a.is_exceeded %}danger{% else %}warning{% endif %}"
+             style="width:{{ [a.pct, 100]|min }}%"></div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- All Alert Rules -->
+<div class="section-heading" style="margin-top:0.5rem;">&#128203; All Alert Rules</div>
+
+{% if alert_rules %}
+{% for a in alert_rules %}
+<div class="alert-card {% if a.is_exceeded %}alert-exceeded{% elif a.is_warning %}alert-triggered{% endif %}">
+    <div class="alert-card-header">
+        <div>
+            <div class="alert-category">{{ a.category }}</div>
+            <div class="alert-meta">
+                Threshold: &#8377;{{ "%.2f"|format(a.threshold) }} &nbsp;&#183;&nbsp;
+                Spent this month: &#8377;{{ "%.2f"|format(a.spent) }} ({{ a.pct }}%)
+            </div>
+        </div>
+        <form method="POST" action="{{ url_for('alerts_delete', alert_id=a.id) }}"
+              onsubmit="return confirm('Remove alert for {{ a.category }}?');">
+            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+        </form>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill {% if a.is_exceeded %}danger{% elif a.is_warning %}warning{% endif %}"
+             style="width:{{ [a.pct, 100]|min }}%"></div>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card">
+    <p class="empty-state">No alert rules set yet. Add one above to monitor your spending.</p>
+</div>
+{% endif %}
+
+{% endblock %}

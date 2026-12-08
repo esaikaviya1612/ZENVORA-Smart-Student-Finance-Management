@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block page_title %}Overview{% endblock %}
+
+{% block content %}
+
+<!-- Triggered Alerts Banner -->
+{% if triggered_alerts %}
+<div class="triggered-alerts-banner">
+    <div class="banner-title">&#9888; Spending Alert{% if triggered_alerts|length > 1 %}s{% endif %}</div>
+    <ul>
+        {% for a in triggered_alerts %}
+        <li>
+            <strong>{{ a.category }}</strong>:
+            spent &#8377;{{ "%.2f"|format(a.spent) }} of &#8377;{{ "%.2f"|format(a.threshold) }} limit
+            {% if a.is_exceeded %}
+                — <span style="color:var(--danger);font-weight:700;">EXCEEDED</span>
+            {% else %}
+                — approaching limit
+            {% endif %}
+            &nbsp;<a href="{{ url_for('alerts_page') }}" style="font-size:0.78rem;color:var(--muted);">Manage alerts</a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- Quick Stats Row -->
+<div class="stat-row">
+    <div class="stat-card">
+        <div class="stat-icon">&#128176;</div>
+        <div class="stat-info">
+            <div class="stat-label">Total Spent</div>
+            <div class="stat-value">&#8377;{{ "%.2f"|format(total_all_time) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">&#128197;</div>
+        <div class="stat-info">
+            <div class="stat-label">This Month</div>
+            <div class="stat-value">&#8377;{{ "%.2f"|format(this_month_total) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">&#127919;</div>
+        <div class="stat-info">
+            <div class="stat-label">Active Goals</div>
+            <div class="stat-value">{{ active_goals_count }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Expense Form -->
+<div class="card">
+    <div class="card-title">&#10133; Add New Expense</div>
+    <form method="POST" action="{{ url_for('add_expense') }}" novalidate>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="amount">Amount (&#8377;)</label>
+                <input type="number" id="amount" name="amount"
+                       step="0.01" min="0.01" placeholder="e.g. 250.00" required>
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category"
+                       placeholder="e.g. Food, Transport" required>
+            </div>
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="note">Note <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+                <input type="text" id="note" name="note" placeholder="e.g. Lunch with friends">
+            </div>
+        </div>
+        <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">Add Expense</button>
+        </div>
+    </form>
+</div>
+
+<!-- Filtered Total Banner -->
+<div class="total-banner">
+    <div>
+        <div class="label">
+            {% if sel_category or sel_month %}Filtered Total{% else %}Total (All Time){% endif %}
+        </div>
+        <div class="amount">&#8377;{{ "%.2f"|format(monthly_total) }}</div>
+        {% if sel_category or sel_month %}
+            <div class="filter-note">
+                {% if sel_category %}Category: {{ sel_category }}{% endif %}
+                {% if sel_category and sel_month %} &bull; {% endif %}
+                {% if sel_month %}Month: {{ sel_month }}{% endif %}
+            </div>
+        {% endif %}
+    </div>
+    <div style="opacity:0.4;font-size:2.5rem;">&#8377;</div>
+</div>
+
+<!-- Filter Card -->
+<div class="card">
+    <div class="card-title">&#128269; Filter Expenses</div>
+    <form method="GET" action="{{ url_for('index') }}">
+        <div class="filter-bar">
+            <div class="form-group">
+                <label for="f-category">Category</label>
+                <select id="f-category" name="category">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if sel_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="f-month">Month</label>
+                <select id="f-month" name="month">
+                    <option value="">All Months</option>
+                    {% for m in months %}
+                        <option value="{{ m }}" {% if sel_month == m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Expense Table -->
+<div class="card" id="expenses">
+    <div class="card-title">
+        &#128203; Transactions
+        <span style="font-weight:400;color:var(--muted);font-size:0.82rem;">
+            ({{ expenses|length }} record{% if expenses|length != 1 %}s{% endif %})
+        </span>
+    </div>
+    {% if expenses %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Note</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr>
+                    <td>{{ e["date"] }}</td>
+                    <td><span class="category-badge">{{ e["category"] }}</span></td>
+                    <td class="amount-cell">&#8377;{{ "%.2f"|format(e["amount"]) }}</td>
+                    <td class="note-cell">{{ e["note"] if e["note"] else "—" }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('delete_expense', expense_id=e['id']) }}"
+                              onsubmit="return confirm('Delete this expense?');">
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No expenses found. Add one above!</p>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Challenges{% endblock %}
+{% block page_title %}Spending Challenges{% endblock %}
+
+{% block content %}
+
+<!-- Active Challenges -->
+<div class="section-heading">&#127942; Your Active Challenges — {{ this_month }}</div>
+
+{% if active %}
+    {% for c in active %}
+    <div class="challenge-card">
+        <div style="font-size:2rem;flex-shrink:0;">&#127942;</div>
+        <div class="challenge-card-body">
+            <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.3rem;">
+                <span class="challenge-title">{{ c.title }}</span>
+                <span class="status-pill status-pill--{{ c.status }}">
+                    {% if c.status == 'on_track' %}On Track
+                    {% elif c.status == 'at_risk' %}At Risk
+                    {% elif c.status == 'failed' %}Over Limit
+                    {% else %}Completed{% endif %}
+                </span>
+            </div>
+            <div class="challenge-desc">{{ c.description }}</div>
+            <div style="margin-top:0.65rem;">
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:0.3rem;">
+                    <span>Spent: <strong style="color:var(--white);">&#8377;{{ "%.2f"|format(c.spent) }}</strong></span>
+                    <span>Limit: <strong style="color:var(--white);">&#8377;{{ "%.2f"|format(c.limit) }}</strong></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill {% if c.status == 'failed' %}danger{% elif c.status == 'at_risk' %}warning{% endif %}"
+                         style="width:{{ c.progress_pct }}%"></div>
+                </div>
+            </div>
+        </div>
+        <form method="POST" action="{{ url_for('challenges_leave', uc_id=c.uc_id) }}"
+              onsubmit="return confirm('Leave this challenge?');">
+            <button type="submit" class="btn btn-danger btn-sm">Leave</button>
+        </form>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="card" style="margin-bottom:1.5rem;">
+    <p class="empty-state">You haven't joined any challenges this month. Pick one below!</p>
+</div>
+{% endif %}
+
+<!-- Available Challenges -->
+<div class="section-heading" style="margin-top:0.5rem;">&#128270; Available Challenges</div>
+
+{% if available %}
+    {% for c in available %}
+    <div class="challenge-card">
+        <div style="font-size:2rem;flex-shrink:0;">&#127775;</div>
+        <div class="challenge-card-body">
+            <div class="challenge-title">{{ c.title }}</div>
+            <div class="challenge-desc">{{ c.description }}</div>
+            <div style="margin-top:0.4rem;font-size:0.8rem;color:var(--muted);">
+                Category: <span class="category-badge" style="font-size:0.75rem;">{{ c.category }}</span>
+                &nbsp;&bull;&nbsp; Limit: <strong style="color:var(--lavender);">&#8377;{{ "%.2f"|format(c.limit_amount) }}</strong>
+            </div>
+        </div>
+        <form method="POST" action="{{ url_for('challenges_join', challenge_id=c.id) }}">
+            <button type="submit" class="btn btn-primary btn-sm">Join</button>
+        </form>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="card">
+    <p class="empty-state">You have joined all available challenges this month!</p>
+</div>
+{% endif %}
+
+{% endblock %}

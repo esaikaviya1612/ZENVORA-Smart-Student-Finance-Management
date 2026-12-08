@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}Spending Analytics{% endblock %}
+
+{% block content %}
+
+<!-- Quick Insight Cards -->
+<div class="stat-row">
+    <div class="stat-card">
+        <div class="stat-icon">&#127942;</div>
+        <div class="stat-info">
+            <div class="stat-label">Top Category</div>
+            <div class="stat-value" style="font-size:1rem;">
+                {% if top_category %}{{ top_category.category }}
+                <span style="font-size:0.8rem;color:var(--muted);display:block;">
+                    &#8377;{{ "%.2f"|format(top_category.t) }}
+                </span>
+                {% else %}—{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">&#128200;</div>
+        <div class="stat-info">
+            <div class="stat-label">Daily Average</div>
+            <div class="stat-value">&#8377;{{ "%.2f"|format(daily_avg) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">&#128257;</div>
+        <div class="stat-info">
+            <div class="stat-label">vs Last Month</div>
+            <div class="stat-value" style="font-size:1rem;">
+                {% if comparison.diff > 0 %}
+                    <span style="color:var(--danger);">+&#8377;{{ "%.2f"|format(comparison.diff) }}</span>
+                {% elif comparison.diff < 0 %}
+                    <span style="color:var(--success);">-&#8377;{{ "%.2f"|format(comparison.diff|abs) }}</span>
+                {% else %}
+                    <span style="color:var(--muted);">No change</span>
+                {% endif %}
+                {% if comparison.pct_change is not none %}
+                <span style="font-size:0.78rem;color:var(--muted);display:block;">
+                    {{ comparison.pct_change }}% vs {{ comparison.last_month }}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6-Month Bar Chart -->
+<div class="card">
+    <div class="card-title">&#128202; Last 6 Months — Monthly Spending</div>
+    <div class="svg-chart-wrap">
+        <svg viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" width="540" height="220">
+            <!-- Y-axis baseline -->
+            <line x1="20" y1="170" x2="520" y2="170" stroke="#2D2A47" stroke-width="1"/>
+            {% for i in range(monthly_data|length) %}
+            {% set row = monthly_data[i] %}
+            {% set bar_x = 20 + i * 90 %}
+            {% set bar_w = 60 %}
+            {% set bar_h = [(row.total / max_total * 160)|round|int, 2]|max %}
+            {% set bar_y = 170 - bar_h %}
+            <!-- Bar -->
+            <rect x="{{ bar_x }}" y="{{ bar_y }}" width="{{ bar_w }}" height="{{ bar_h }}"
+                  rx="5" ry="5"
+                  fill="{% if row.total == 0 %}#2D2A47{% else %}#8B78F6{% endif %}"/>
+            <!-- Amount label above bar -->
+            {% if row.total > 0 %}
+            <text x="{{ bar_x + bar_w // 2 }}" y="{{ bar_y - 6 }}"
+                  text-anchor="middle" font-size="10" fill="#EAE6FF">
+                &#8377;{{ row.total|int }}
+            </text>
+            {% endif %}
+            <!-- Month label below baseline -->
+            <text x="{{ bar_x + bar_w // 2 }}" y="188"
+                  text-anchor="middle" font-size="11" fill="#9490B5">
+                {{ row.label }}
+            </text>
+            {% endfor %}
+        </svg>
+    </div>
+</div>
+
+<!-- Category Breakdown Horizontal Bars -->
+{% if category_totals %}
+<div class="card">
+    <div class="card-title">&#127970; Spending by Category</div>
+    {% for row in category_totals %}
+    <div class="cat-bar-row">
+        <div class="cat-bar-label">
+            <span class="category-badge">{{ row.category }}</span>
+            <span>&#8377;{{ "%.2f"|format(row.total) }}</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill"
+                 style="width:{{ (row.total / cat_max * 100)|round|int }}%"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <p class="empty-state">No expense data yet. Add some transactions to see analytics.</p>
+</div>
+{% endif %}
+
+<!-- Month Comparison Detail -->
+<div class="card">
+    <div class="card-title">&#128337; Month Comparison</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;text-align:center;">
+            <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">
+                {{ comparison.current_month }}
+            </div>
+            <div style="font-size:1.5rem;font-weight:800;color:var(--white);margin-top:0.3rem;">
+                &#8377;{{ "%.2f"|format(comparison.current_total) }}
+            </div>
+        </div>
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;text-align:center;">
+            <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">
+                {{ comparison.last_month }}
+            </div>
+            <div style="font-size:1.5rem;font-weight:800;color:var(--muted);margin-top:0.3rem;">
+                &#8377;{{ "%.2f"|format(comparison.last_total) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Spending Calendar Heatmap -->
+<div class="card">
+    <div class="card-title">&#128197; Spending Heatmap — {{ heatmap_month_label }}</div>
+    <div class="heatmap-wrap">
+        {% set cell = 28 %}
+        {% set gap = 4 %}
+        {% set step = cell + gap %}
+        {% set days_header = ['M','T','W','T','F','S','S'] %}
+        {% set max_row = (heatmap_data[-1].row + 1) if heatmap_data else 1 %}
+        {% set svg_w = 7 * step + 20 %}
+        {% set svg_h = (max_row + 2) * step + 20 %}
+        <svg viewBox="0 0 {{ svg_w }} {{ svg_h }}" width="{{ svg_w }}" height="{{ svg_h }}">
+            <!-- Day-of-week headers -->
+            {% for i in range(7) %}
+            <text x="{{ 10 + i * step + cell // 2 }}" y="18"
+                  text-anchor="middle" font-size="10" fill="#9490B5">{{ days_header[i] }}</text>
+            {% endfor %}
+
+            {% for d in heatmap_data %}
+            {% set cx = 10 + d.col * step %}
+            {% set cy = 24 + d.row * step %}
+            {% if d.level == 0 %}
+                {% set fill = '#2D2A47' %}
+            {% elif d.level == 1 %}
+                {% set fill = 'rgba(139,120,246,0.25)' %}
+            {% elif d.level == 2 %}
+                {% set fill = 'rgba(139,120,246,0.50)' %}
+            {% elif d.level == 3 %}
+                {% set fill = 'rgba(139,120,246,0.75)' %}
+            {% else %}
+                {% set fill = '#8B78F6' %}
+            {% endif %}
+            <rect x="{{ cx }}" y="{{ cy }}" width="{{ cell }}" height="{{ cell }}"
+                  rx="4" ry="4" fill="{{ fill }}">
+                <title>{{ d.date_str }}: &#8377;{{ d.amount }}</title>
+            </rect>
+            <text x="{{ cx + cell // 2 }}" y="{{ cy + cell // 2 + 4 }}"
+                  text-anchor="middle" font-size="9"
+                  fill="{% if d.level >= 3 %}#ffffff{% else %}#9490B5{% endif %}">{{ d.day }}</text>
+            {% endfor %}
+        </svg>
+    </div>
+    <!-- Legend -->
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.75rem;font-size:0.75rem;color:var(--muted);">
+        <span>Less</span>
+        {% for fill, label in [('#2D2A47','No spend'),('rgba(139,120,246,0.25)','Low'),('rgba(139,120,246,0.50)','Med'),('rgba(139,120,246,0.75)','High'),('#8B78F6','Very high')] %}
+        <span style="display:inline-block;width:16px;height:16px;border-radius:3px;background:{{ fill }};border:1px solid rgba(139,120,246,0.2);"
+              title="{{ label }}"></span>
+        {% endfor %}
+        <span>More</span>
+    </div>
+</div>
+
+{% endblock %}

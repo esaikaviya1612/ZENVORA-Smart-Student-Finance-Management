@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Financial Health Score{% endblock %}
+{% block page_title %}Financial Health Score{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-title">&#128154; Your Financial Health Score</div>
+    <div class="health-layout">
+
+        <!-- Score Ring -->
+        <div class="score-ring-wrap">
+            <div class="score-ring-container">
+                <svg viewBox="0 0 130 130" width="130" height="130">
+                    <!-- Background track -->
+                    <circle cx="65" cy="65" r="54"
+                            fill="none" stroke="#2D2A47" stroke-width="12"/>
+                    <!-- Score arc -->
+                    <circle cx="65" cy="65" r="54"
+                            fill="none"
+                            stroke="{% if health_score < 40 %}#f87171{% elif health_score < 60 %}#fb923c{% else %}#8B78F6{% endif %}"
+                            stroke-width="12"
+                            stroke-linecap="round"
+                            stroke-dasharray="{{ circumference }}"
+                            stroke-dashoffset="{{ ring_offset }}"
+                            style="transition: stroke-dashoffset 0.6s ease;"/>
+                </svg>
+                <div class="score-center-text">
+                    <div class="score-number">{{ health_score }}</div>
+                    <div class="score-grade">Grade {{ grade }}</div>
+                </div>
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted);text-align:center;">out of 100</div>
+        </div>
+
+        <!-- Pillars -->
+        <div class="pillar-list">
+            {% for key, p in pillar_scores.items() %}
+            <div class="pillar-row">
+                <div class="pillar-label">
+                    <span>{{ p.label }}</span>
+                    <span>{{ p.score }}/100 &nbsp;&#183;&nbsp; {{ p.weight }}% weight</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill {% if p.score < 40 %}danger{% elif p.score < 60 %}warning{% endif %}"
+                         style="width:{{ p.score }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Personalised Advice -->
+<div class="card">
+    <div class="card-title">&#128161; Personalised Advice</div>
+    <ul class="advice-list">
+        {% for tip in advice %}
+        <li>{{ tip }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- Score Legend -->
+<div class="card">
+    <div class="card-title">&#128218; How is the score calculated?</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.75rem;">
+        {% for key, p in pillar_scores.items() %}
+        <div style="background:var(--surface2);border-radius:10px;padding:0.85rem 1rem;">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--lavender);">{{ p.label }}</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">
+                {% if key == 'budget' %}Months stayed under budget ÷ total budget months set
+                {% elif key == 'savings' %}Average progress across all savings goals
+                {% elif key == 'challenges' %}Challenges on-track ÷ challenges joined
+                {% elif key == 'consistency' %}Days with expenses in last 30 days ÷ 30
+                {% endif %}
+                <br><em>Weight: {{ p.weight }}% of final score. Neutral 50 when no data yet.</em>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

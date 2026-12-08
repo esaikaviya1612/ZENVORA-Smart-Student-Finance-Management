@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Summary{% endblock %}
+{% block page_title %}Spending Summary{% endblock %}
+
+{% block content %}
+
+<!-- Grand Total Banner -->
+<div class="total-banner">
+    <div>
+        <div class="label">Grand Total (All Categories)</div>
+        <div class="amount">&#8377;{{ "%.2f"|format(grand_total) }}</div>
+    </div>
+    <div style="opacity:0.4;font-size:2.5rem;">&#8377;</div>
+</div>
+
+<!-- Summary Table -->
+<div class="card">
+    <div class="card-title">&#128202; Spending by Category</div>
+    {% if totals %}
+    <div class="table-wrapper">
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Total Spent</th>
+                    {% if grand_total > 0 %}<th>% of Total</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in totals %}
+                <tr>
+                    <td><span class="category-badge">{{ row["category"] }}</span></td>
+                    <td class="amount-cell">&#8377;{{ "%.2f"|format(row["total"]) }}</td>
+                    {% if grand_total > 0 %}
+                    <td style="color:var(--muted);">
+                        {{ "%.1f"|format((row["total"] / grand_total) * 100) }}%
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+                <tr class="grand-total-row">
+                    <td>Total</td>
+                    <td>&#8377;{{ "%.2f"|format(grand_total) }}</td>
+                    {% if grand_total > 0 %}<td>100%</td>{% endif %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No expenses recorded yet. <a href="{{ url_for('index') }}">Add some!</a></p>
+    {% endif %}
+</div>
+
+{% endblock %}
